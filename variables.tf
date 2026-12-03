@@ -76,6 +76,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factories : (
+        can(regex("^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$", v.name))
+      )
+    ])
+    error_message = "invalid data_factory_name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factories : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -96,6 +104,22 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factories : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factories : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
   }
   validation {
     condition = alltrue([
@@ -188,6 +212,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factories : (
+        v.global_parameter == null || alltrue([for item in v.global_parameter : (contains(["Array", "Bool", "Float", "Int", "Object", "String"], item.type))])
+      )
+    ])
+    error_message = "must be one of: Array, Bool, Float, Int, Object, String"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factories : (
         v.global_parameter == null || alltrue([for item in v.global_parameter : (length(item.value) > 0)])
       )
     ])
@@ -201,6 +233,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
