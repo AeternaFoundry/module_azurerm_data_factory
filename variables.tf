@@ -26,6 +26,11 @@ Optional:
     - identity (block):
         - identity_ids (optional)
         - type (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - vsts_configuration (block):
         - account_name (required)
         - branch_name (required)
@@ -62,6 +67,12 @@ EOT
     identity = optional(object({
       identity_ids = optional(set(string))
       type         = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     vsts_configuration = optional(object({
       account_name       = string

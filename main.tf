@@ -40,6 +40,16 @@ resource "azurerm_data_factory" "data_factories" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "vsts_configuration" {
     for_each = each.value.vsts_configuration != null ? [each.value.vsts_configuration] : []
     content {
