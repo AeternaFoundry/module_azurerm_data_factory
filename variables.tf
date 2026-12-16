@@ -90,7 +90,15 @@ EOT
         can(regex("^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$", v.name))
       )
     ])
-    error_message = "invalid data_factory_name, see https://docs.microsoft.com/en-us/azure/data-factory/naming-rules"
+    error_message = "invalid data_factory_name, see https://docs.microsoft.com/azure/data-factory/naming-rules"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factories : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -130,7 +138,15 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factories : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -226,7 +242,7 @@ EOT
         v.global_parameter == null || alltrue([for item in v.global_parameter : (contains(["Array", "Bool", "Float", "Int", "Object", "String"], item.type))])
       )
     ])
-    error_message = "must be one of: Array, Bool, Float, Int, Object, String"
+    error_message = "must be one of: \"Array\", \"Bool\", \"Float\", \"Int\", \"Object\", \"String\""
   }
   validation {
     condition = alltrue([
@@ -239,11 +255,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factories : (
+        v.purview_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.purview_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factories : (
+        v.customer_managed_key_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.customer_managed_key_identity_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factories : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
